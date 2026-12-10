@@ -1,47 +1,17 @@
 <!DOCTYPE html>
 <html lang="ko">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>영화 검색 & 카테고리</title>
-
-  <!-- CSS 연결 -->
-  <link rel="stylesheet" href="style.css">
-</head>
-<body>
-
-<h1>Track</h1>
-
-<div class="search-bar">
-  <input type="text" id="searchInput" placeholder="영화 제목을 입력하세요" />
-  <button id="searchBtn">검색</button>
-</div>
-
-<div class="categories">
-  <button class="category-btn" data-type="popular">인기 많은 영화</button>
-  <button class="category-btn" data-type="korean">한국 영화</button>
-  <button class="category-btn" data-type="foreign">외국 영화</button>
-  <button class="category-btn" data-type="action">액션 영화</button>
-  <button class="category-btn" data-type="horror">공포 영화</button>
-</div>
-
-<h2 id="recommendTitle">🎬 오늘의 추천 영화</h2>
-<ul id="recommendList"></ul>
-
-<ul id="resultList"></ul>
-
-<div id="movieModal" class="modal">
-  <div class="modal-content">
-    <h2 id="modalTitle"></h2>
-    <p><strong>개봉일:</strong> <span id="modalDate"></span></p>
-    <p><strong>평점:</strong> <span id="modalRating"></span></p>
-    <p id="modalOverview"></p>
-    <div class="modal-close">
-      <button onclick="closeModal()">닫기</button>
-    </div>
-  </div>
-</div>
-
-<script src="script.js"></script>
-</body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0b0d12" />
+    <title>Track · 오늘 볼 영화 찾기</title>
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"
+    />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
 </html>
