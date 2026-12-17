@@ -1,2 +1,54 @@
-# movie-recommendation
-TMDB의 API를 가져와 영화 추천 웹 사이트를 만들었습니다.
+# Track — 영화 추천 웹
+
+TMDB 영화 데이터를 기반으로 한 영화 검색·추천 웹 서비스입니다. React + Vite 로 리디자인했습니다.
+
+## 실행
+
+```bash
+npm install
+cp .env.example .env   # TMDB_API_KEY 입력 (OTT 정보·예고편에 필요)
+npm run dev      # http://localhost:5173
+npm run build    # dist/ 에 배포용 빌드 생성
+```
+
+## 주요 기능
+
+- 메인 배경 이미지 캐러셀 (자동 전환, 호버 시 일시정지)
+- 인기 순위 / 최근 개봉작 / 한국 영화 / 액션 / 공포 가로 스크롤 섹션
+- 카테고리 탭 (인기 · 한국 · 외국 · 액션 · 공포)
+- 실시간 검색 (한글 제목 · 영문 원제, 공백 무시)
+- 상세 모달: 줄거리, 출연진 사진, 비슷한 영화 / 모바일에서는 바텀시트
+- 오늘의 영화 (상단 메뉴): 누르면 그날의 영화 상세 창이 열림. 평점 7점 이상 작품 중 날짜마다 한 편 (같은 날에는 같은 영화)
+- 어디서 볼 수 있나요: 국내 OTT 제공처를 구독·대여·구매로 나눠 로고와 함께 표시 (TMDB · JustWatch 실시간 정보)
+- 예고편 보기: 상세 화면 위쪽에서 유튜브 예고편 재생 (한국어 예고편 우선, 없으면 영어)
+- `?movie=ID` URL로 상세 화면 공유
+- 반응형 (모바일 · 태블릿 · 데스크톱), 스켈레톤 로딩, reduced-motion 대응
+
+## 구조
+
+```
+src/
+  api/movies.js        # 데이터 접근 계층 (현재 목업 반환)
+  data/movies.json     # TMDB에서 미리 받아둔 실제 영화 59편 (목업 데이터)
+  data/genres.js       # 장르 ID → 한국어
+  components/          # Header, Hero, CategoryTabs, MovieRow, MovieGrid, MovieCard, MovieModal, Poster
+  hooks/useAsync.js
+  utils/format.js
+  App.jsx
+  styles.css
+```
+
+## TMDB API 키
+
+OTT 제공처와 예고편은 TMDB API를 실시간으로 부릅니다. 키는 `.env`의 `TMDB_API_KEY`에 넣습니다.
+
+- 화면은 `/tmdb/...`로 요청하고, Vite 개발·미리보기 서버(`vite.config.js`의 프록시)가 키를 붙여 TMDB로 넘깁니다.
+- 그래서 키가 브라우저로 내려가는 코드(`dist/`)에 들어가지 않습니다.
+- 키가 없거나 요청이 실패하면 OTT 칸에 안내 문구만 나오고 예고편 버튼은 숨겨집니다.
+
+## 목록 데이터를 실제 TMDB API로 전환하기
+
+목록·검색·상세는 아직 `src/api/movies.js`가 `movies.json`(TMDB에서 미리 받아둔 실제 데이터)을 반환합니다.
+포스터·배경·배우 사진은 TMDB 이미지 서버(image.tmdb.org)에서 불러옵니다. 함수 이름·반환 형식이 TMDB 응답과 같으므로
+이 파일의 함수 내부만 `tmdb('/movie/popular')` 같은 호출로 바꾸면 됩니다.
+이미지가 없거나 불러오지 못하면 제목만 적힌 빈 칸으로 대체됩니다.
