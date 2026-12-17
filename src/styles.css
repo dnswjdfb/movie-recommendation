@@ -109,7 +109,6 @@ img {
 .btn:hover {
   background: #fff;
 }
-
 .text-btn {
   font-size: 14px;
   font-weight: 600;
@@ -651,6 +650,97 @@ img {
   background: linear-gradient(to top, var(--bg-elev) 0%, rgba(23, 23, 23, 0) 55%);
 }
 
+.modal__trailer {
+  aspect-ratio: 16 / 9;
+  background: #000;
+}
+.modal__trailer iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+/* 영상 위로 포스터가 겹치지 않게 */
+.modal__trailer + .modal__body .modal__head {
+  margin-top: 24px;
+}
+
+.trailer-btn {
+  margin-top: 18px;
+  padding: 9px 18px;
+  border: 1px solid var(--text);
+  border-radius: var(--radius);
+  background: var(--text);
+  color: var(--bg);
+  font-size: 14px;
+  font-weight: 700;
+  transition: opacity 0.15s;
+}
+.trailer-btn:hover {
+  opacity: 0.85;
+}
+
+/* 어디서 볼 수 있나요 */
+.providers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 32px;
+}
+.providers__group {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.providers__label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-mute);
+}
+.providers__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.provider {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 12px 4px 4px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  font-size: 13px;
+}
+.provider img,
+.provider > span:first-child {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  object-fit: cover;
+}
+.provider > span:first-child {
+  display: grid;
+  place-items: center;
+  background: var(--line);
+}
+.provider__skeleton {
+  width: 120px;
+  height: 38px;
+  border-radius: 999px;
+}
+.providers__empty {
+  font-size: 14px;
+  color: var(--text-dim);
+}
+.providers__note {
+  margin-top: 12px;
+  font-size: 12px;
+  color: var(--text-mute);
+}
+.providers__note a {
+  color: var(--text-dim);
+}
+
 .modal__skeleton {
   aspect-ratio: 16 / 7.5;
   border-radius: 0;
@@ -679,6 +769,14 @@ img {
 
 .modal__info {
   min-width: 0;
+}
+
+.modal__today {
+  margin-bottom: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--score);
 }
 
 .modal__title {

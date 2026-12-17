@@ -67,8 +67,58 @@ export async function getMovieDetail(id) {
   return { ...movie, similar };
 }
 
-/** "오늘 뭐 보지?" — 랜덤 1편 */
-export async function getRandomMovie(excludeId) {
-  const pool = MOCK_MOVIES.filter((m) => m.id !== excludeId);
-  return pool[Math.floor(Math.random() * pool.length)];
+/**
+ * 오늘의 영화 — 날짜마다 한 편. 같은 날에는 누가 언제 눌러도 같은 영화가 나옵니다.
+ * 평점 7점 이상인 작품 중에서 고릅니다.
+ */
+export async function getTodayMovie(date = new Date()) {
+  const good = MOCK_MOVIES.filter((m) => m.vote_average >= 7);
+  const pool = (good.length >= 7 ? good : MOCK_MOVIES).slice().sort((a, b) => a.id - b.id);
+  const key = `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}`;
+  let hash = 0;
+  for (const ch of key) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
+  return pool[hash % pool.length];
+}
+
+// ─── TMDB 실시간 정보 (OTT 제공처, 예고편) ───────────────────────────
+// /tmdb/* 는 vite.config.js 의 프록시가 API 키를 붙여 TMDB 로 넘깁니다.
+
+async function tmdb(path) {
+  const res = await fetch(`/tmdb${path}`);
+  if (!res.ok) throw new Error(`TMDB ${res.status}`);
+  return res.json();
+}
+
+const LOGO = (p) => (p ? `https://image.tmdb.org/t/p/w92${p}` : null);
+const toProvider = (p) => ({ id: p.provider_id, name: p.provider_name, logo: LOGO(p.logo_path) });
+
+/**
+ * 한국에서 볼 수 있는 곳. { link, stream, rent, buy } — 없으면 null
+ * stream: 구독(넷플릭스 등) + 광고형 무료, rent: 대여, buy: 구매
+ */
+export async function getWatchProviders(id) {
+  const kr = (await tmdb(`/movie/${id}/watch/providers`)).results?.KR;
+  if (!kr) return null;
+  const list = (...keys) => {
+    const seen = new Set();
+    return keys
+      .flatMap((k) => kr[k] ?? [])
+      .sort((a, b) => a.display_priority - b.display_priority)
+      .filter((p) => !seen.has(p.provider_id) && seen.add(p.provider_id))
+      .map(toProvider);
+  };
+  const result = { link: kr.link, stream: list('flatrate', 'free', 'ads'), rent: list('rent'), buy: list('buy') };
+  return result.stream.length || result.rent.length || result.buy.length ? result : null;
+}
+
+/** 예고편 하나 (유튜브). 한국어 예고편을 먼저, 없으면 영어 — { key, name } 또는 null */
+export async function getTrailer(id) {
+  const pick = (videos) => {
+    const yt = videos.filter((v) => v.site === 'YouTube');
+    const rank = (v) => (v.type === 'Trailer' ? 0 : v.type === 'Teaser' ? 1 : 2) * 2 + (v.official ? 0 : 1);
+    return yt.sort((a, b) => rank(a) - rank(b) || b.published_at?.localeCompare(a.published_at ?? '') || 0)[0];
+  };
+  const ko = pick((await tmdb(`/movie/${id}/videos?language=ko-KR`)).results ?? []);
+  const v = ko ?? pick((await tmdb(`/movie/${id}/videos?language=en-US`)).results ?? []);
+  return v ? { key: v.key, name: v.name } : null;
 }

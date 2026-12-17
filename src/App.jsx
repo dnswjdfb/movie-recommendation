@@ -10,7 +10,7 @@ import {
   getCategoryMeta,
   getFeatured,
   getNewReleases,
-  getRandomMovie,
+  getTodayMovie,
   searchMovies,
 } from './api/movies';
 
@@ -119,16 +119,23 @@ export default function App() {
     window.history.replaceState(null, '', url);
   }, [selectedId]);
 
-  const goCategory = useCallback((key) => {
-    setQuery('');
-    setCategory(key);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, []);
 
-  const openRandom = useCallback(async () => {
-    const m = await getRandomMovie(selectedId);
-    setSelectedId(m.id);
-  }, [selectedId]);
+  // 오늘의 영화 id — 상세 창에 '오늘의 영화' 표시용
+  const { data: todayMovie } = useAsync(getTodayMovie, []);
+  const openMovie = useCallback((id) => setSelectedId(id), []);
+  const goCategory = useCallback(
+    (key) => {
+      // '오늘의 영화'는 화면을 바꾸지 않고 오늘 고른 영화의 상세 창을 엽니다
+      if (key === 'today') {
+        if (todayMovie) openMovie(todayMovie.id);
+        return;
+      }
+      setQuery('');
+      setCategory(key);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    },
+    [todayMovie, openMovie]
+  );
 
   const closeModal = useCallback(() => setSelectedId(null), []);
 
@@ -142,7 +149,6 @@ export default function App() {
         onQueryChange={setQuery}
         category={category}
         onCategory={goCategory}
-        onRandom={openRandom}
         searching={isSearching}
       />
 
@@ -150,7 +156,7 @@ export default function App() {
         {isSearching ? (
           <SearchView query={debouncedQuery} onSelect={setSelectedId} />
         ) : isHome ? (
-          <HomeView onSelect={setSelectedId} onCategory={goCategory} />
+          <HomeView onSelect={openMovie} onCategory={goCategory} />
         ) : (
           <CategoryView category={category} onSelect={setSelectedId} />
         )}
@@ -163,7 +169,10 @@ export default function App() {
         </div>
       </footer>
 
-      {selectedId && <MovieModal movieId={selectedId} onClose={closeModal} onSelect={setSelectedId} />}
+      {selectedId && <MovieModal
+          movieId={selectedId}
+          isToday={selectedId === todayMovie?.id}
+          onClose={closeModal} onSelect={setSelectedId} />}
     </div>
   );
 }

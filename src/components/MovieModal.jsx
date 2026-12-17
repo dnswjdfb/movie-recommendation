@@ -1,11 +1,14 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Poster from './Poster';
 import { useAsync } from '../hooks/useAsync';
-import { getMovieDetail } from '../api/movies';
+import { getMovieDetail, getTrailer } from '../api/movies';
+import WatchProviders from './WatchProviders';
 import { genreNames, imageUrl, rating, runtimeText } from '../utils/format';
 
-export default function MovieModal({ movieId, onClose, onSelect }) {
+export default function MovieModal({ movieId, isToday, onClose, onSelect }) {
   const { data: movie, loading } = useAsync(() => getMovieDetail(movieId), [movieId]);
+  const { data: trailer } = useAsync(() => getTrailer(movieId).catch(() => null), [movieId]);
+  const [playing, setPlaying] = useState(false);
   const panelRef = useRef(null);
 
   // ESC로 닫기 + 배경 스크롤 잠금
@@ -23,6 +26,7 @@ export default function MovieModal({ movieId, onClose, onSelect }) {
   // 비슷한 영화로 이동하면 맨 위로
   useEffect(() => {
     panelRef.current?.scrollTo({ top: 0 });
+    setPlaying(false);
   }, [movieId]);
 
   return (
@@ -53,9 +57,20 @@ export default function MovieModal({ movieId, onClose, onSelect }) {
           </div>
         ) : (
           <>
-            <div className="modal__backdrop">
-              <Poster movie={movie} variant="backdrop" eager />
-            </div>
+            {playing && trailer ? (
+              <div className="modal__trailer">
+                <iframe
+                  src={`https://www.youtube-nocookie.com/embed/${trailer.key}?autoplay=1&rel=0`}
+                  title={trailer.name}
+                  allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+                  allowFullScreen
+                />
+              </div>
+            ) : (
+              <div className="modal__backdrop">
+                <Poster movie={movie} variant="backdrop" eager />
+              </div>
+            )}
 
             <div className="modal__body">
               <div className="modal__head">
@@ -63,6 +78,7 @@ export default function MovieModal({ movieId, onClose, onSelect }) {
                   <Poster movie={movie} eager />
                 </div>
                 <div className="modal__info">
+                  {isToday && <p className="modal__today">오늘의 영화 · {new Date().toLocaleDateString('ko-KR', { month: 'long', day: 'numeric' })}</p>}
                   <h2 className="modal__title">{movie.title}</h2>
                   {movie.original_title !== movie.title && <p className="modal__original">{movie.original_title}</p>}
                   <dl className="facts">
@@ -88,11 +104,18 @@ export default function MovieModal({ movieId, onClose, onSelect }) {
                       <dd>{genreNames(movie.genre_ids, 4).join(', ')}</dd>
                     </div>
                   </dl>
+                  {trailer && (
+                    <button type="button" className="trailer-btn" onClick={() => setPlaying((p) => !p)}>
+                      {playing ? '■ 예고편 닫기' : '▶ 예고편 보기'}
+                    </button>
+                  )}
                 </div>
               </div>
 
               {movie.tagline && <p className="modal__tagline">{movie.tagline}</p>}
               <p className="modal__overview">{movie.overview}</p>
+
+              <WatchProviders movieId={movie.id} />
 
               {movie.cast.length > 0 && (
                 <section className="modal__section">

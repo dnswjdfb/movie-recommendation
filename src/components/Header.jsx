@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 import { CATEGORIES } from '../api/movies';
 
-const NAV = [{ key: 'home', label: '홈' }, ...CATEGORIES];
+const NAV = [{ key: 'home', label: '홈' }, ...CATEGORIES, { key: 'today', label: '오늘의 영화' }];
 
-export default function Header({ query, onQueryChange, category, onCategory, onRandom, searching }) {
+export default function Header({ query, onQueryChange, category, onCategory, searching }) {
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
@@ -54,9 +54,6 @@ export default function Header({ query, onQueryChange, category, onCategory, onR
               </button>
             )}
           </form>
-          <button type="button" className="text-btn" onClick={onRandom}>
-            아무거나 추천
-          </button>
         </div>
       </div>
     </header>
