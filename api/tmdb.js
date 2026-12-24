@@ -3,8 +3,29 @@
 // 개발 중에는 vite.config.js 의 프록시가 같은 일을 합니다.
 
 // 화면에서 쓰는 요청만 허용 (아무 TMDB 주소나 대신 불러 주는 공개 프록시가 되지 않게)
-const ALLOWED = /^movie\/\d+\/(watch\/providers|videos)$/;
-const ALLOWED_PARAMS = new Set(['language']);
+const ALLOWED = new RegExp(
+  '^(' +
+    [
+      'movie/\\d+', // 상세 (+ 출연진·추천작)
+      'movie/\\d+/(watch/providers|videos)', // OTT 제공처, 예고편
+      'movie/(popular|now_playing|top_rated|upcoming)', // 목록
+      'discover/movie', // 장르·언어별 목록
+      'search/movie', // 검색
+    ].join('|') +
+    ')$'
+);
+const ALLOWED_PARAMS = new Set([
+  'language',
+  'region',
+  'page',
+  'query',
+  'include_adult',
+  'append_to_response',
+  'sort_by',
+  'with_genres',
+  'with_original_language',
+  'vote_count.gte',
+]);
 
 export default async function handler(req, res) {
   const key = process.env.TMDB_API_KEY;

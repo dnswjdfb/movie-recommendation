@@ -28,8 +28,8 @@ npm run build    # dist/ 에 배포용 빌드 생성
 
 ```
 src/
-  api/movies.js        # 데이터 접근 계층 (현재 목업 반환)
-  data/movies.json     # TMDB에서 미리 받아둔 실제 영화 59편 (목업 데이터)
+  api/movies.js        # 데이터 접근 계층 (TMDB 실시간)
+  data/movies.json     # TMDB 요청 실패 시 쓰는 예비 데이터 59편
   data/genres.js       # 장르 ID → 한국어
   components/          # Header, Hero, CategoryTabs, MovieRow, MovieGrid, MovieCard, MovieModal, Poster
   hooks/useAsync.js
@@ -54,9 +54,11 @@ OTT 제공처와 예고편은 TMDB API를 실시간으로 부릅니다. 키는 `
 2. Settings → Environment Variables에 `TMDB_API_KEY`를 추가합니다.
 3. 배포하면 OTT 제공처와 예고편도 동작합니다.
 
-## 목록 데이터를 실제 TMDB API로 전환하기
+## 데이터
 
-목록·검색·상세는 아직 `src/api/movies.js`가 `movies.json`(TMDB에서 미리 받아둔 실제 데이터)을 반환합니다.
-포스터·배경·배우 사진은 TMDB 이미지 서버(image.tmdb.org)에서 불러옵니다. 함수 이름·반환 형식이 TMDB 응답과 같으므로
-이 파일의 함수 내부만 `tmdb('/movie/popular')` 같은 호출로 바꾸면 됩니다.
-이미지가 없거나 불러오지 못하면 제목만 적힌 빈 칸으로 대체됩니다.
+목록·검색·상세·오늘의 영화를 모두 TMDB API에서 실시간으로 불러옵니다 (한국어 · 한국 지역 기준).
+
+- 인기/외국 영화: `/movie/popular`, 한국 영화: `/discover/movie?with_original_language=ko`
+- 액션·공포: `/discover/movie?with_genres=…`, 최근 개봉작: `/movie/now_playing`
+- 검색: `/search/movie`, 상세: `/movie/{id}?append_to_response=credits,recommendations,similar`
+- TMDB 요청이 실패하면 미리 받아둔 `src/data/movies.json`(59편)으로 대신 보여 줍니다.
