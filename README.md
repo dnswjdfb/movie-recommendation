@@ -42,9 +42,17 @@ src/
 
 OTT 제공처와 예고편은 TMDB API를 실시간으로 부릅니다. 키는 `.env`의 `TMDB_API_KEY`에 넣습니다.
 
-- 화면은 `/tmdb/...`로 요청하고, Vite 개발·미리보기 서버(`vite.config.js`의 프록시)가 키를 붙여 TMDB로 넘깁니다.
-- 그래서 키가 브라우저로 내려가는 코드(`dist/`)에 들어가지 않습니다.
+- 화면은 `/tmdb/...`로 요청하고, 서버 쪽에서 키를 붙여 TMDB로 넘깁니다.
+  - 개발·미리보기: `vite.config.js`의 프록시
+  - Vercel 배포: `api/tmdb.js` 서버리스 함수 (`vercel.json`이 `/tmdb/*`를 이 함수로 연결)
+- 그래서 키가 브라우저로 내려가는 코드(`dist/`)와 GitHub에 들어가지 않습니다.
 - 키가 없거나 요청이 실패하면 OTT 칸에 안내 문구만 나오고 예고편 버튼은 숨겨집니다.
+
+## Vercel 배포
+
+1. Vercel에서 이 GitHub 저장소를 가져옵니다 (Framework: Vite, 빌드 `npm run build`, 출력 `dist`).
+2. Settings → Environment Variables에 `TMDB_API_KEY`를 추가합니다.
+3. 배포하면 OTT 제공처와 예고편도 동작합니다.
 
 ## 목록 데이터를 실제 TMDB API로 전환하기
 

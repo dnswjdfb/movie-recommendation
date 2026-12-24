@@ -81,7 +81,7 @@ export async function getTodayMovie(date = new Date()) {
 }
 
 // ─── TMDB 실시간 정보 (OTT 제공처, 예고편) ───────────────────────────
-// /tmdb/* 는 vite.config.js 의 프록시가 API 키를 붙여 TMDB 로 넘깁니다.
+// /tmdb/* 는 개발 중엔 vite.config.js 프록시가, 배포(Vercel)에선 api/tmdb.js 가 API 키를 붙여 TMDB 로 넘깁니다.
 
 async function tmdb(path) {
   const res = await fetch(`/tmdb${path}`);
